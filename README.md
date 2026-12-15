@@ -73,16 +73,36 @@ Hệ thống đã tự động nạp sẵn tài khoản và dữ liệu mẫu:
 ### Yêu cầu tiên quyết:
 - **Java 21 LTS** (`java -version`)
 - **Maven 3.9+** (`mvn -v`)
-- **Node.js 18+ & npm** (`node -v`)
-- **MySQL 8.0** đang chạy trên cổng `3306`
+- **Node.js 22.12+ hoặc 24 LTS và npm** (`node -v`)
+- **MySQL 8.0** đang chạy trên cổng `3306` và MySQL Workbench hoặc MySQL CLI
 
-### Bước 1: Khởi tạo Database MySQL
-Tạo cơ sở dữ liệu `phone_store_db` trong MySQL:
+### Bước 1. Nhập dữ liệu trước khi chạy backend
+
+Trong MySQL Workbench, kết nối với MySQL cục bộ bằng tài khoản có quyền tạo cơ sở dữ liệu. Chọn **File → Open SQL Script**, mở và chạy toàn bộ từng tệp bằng **Ctrl + Shift + Enter** theo thứ tự sau.
+
+1. [database/schema.sql](database/schema.sql) tạo `phone_store_db` với bộ ký tự `utf8mb4`, 9 bảng và các khóa liên kết.
+2. [database/seed.sql](database/seed.sql) thêm 2 tài khoản, 4 thương hiệu, 3 danh mục, 6 điện thoại, 10 biến thể, 6 ảnh, 3 đánh giá và 2 đơn hàng có chi tiết.
+
+Nếu dùng dòng lệnh, mở terminal tại thư mục gốc, chạy `mysql --default-character-set=utf8mb4 -u root -p`, nhập mật khẩu MySQL rồi chạy trong cửa sổ `mysql>`.
+
 ```sql
-CREATE DATABASE phone_store_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+SOURCE database/schema.sql;
+SOURCE database/seed.sql;
 ```
 
+Chỉ cần nhập một lần trên database mới. `schema.sql` giữ nguyên các bảng đã có. Nếu bất kỳ bảng nào đã có dữ liệu, `seed.sql` bỏ qua toàn bộ dữ liệu mẫu để tránh trùng hoặc ghi đè. Nếu chạy backend trước, ứng dụng có thể đã tự tạo dữ liệu mẫu và bạn sẽ không thấy hai đơn hàng từ SQL.
+
 ### Bước 2: Khởi động Backend Spring Boot
+
+Backend mặc định kết nối `localhost:3306/phone_store_db` bằng tài khoản `root` và mật khẩu `123456`. Nếu thông tin MySQL khác, đặt `DB_USERNAME` và `DB_PASSWORD` trong terminal chạy Maven. Ví dụ trên PowerShell, thay hai giá trị dưới đây bằng thông tin của bạn.
+
+```powershell
+$env:DB_USERNAME = "root"
+$env:DB_PASSWORD = "mat_khau_mysql_cua_ban"
+```
+
+Từ thư mục gốc, chạy
+
 ```bash
 cd phone-store-backend
 mvn clean spring-boot:run
@@ -91,9 +111,12 @@ mvn clean spring-boot:run
 - Swagger UI tài liệu API: `http://localhost:8080/swagger-ui.html`
 
 ### Bước 3: Khởi động Frontend React Vite
+
+Mở terminal thứ hai tại thư mục gốc và chạy
+
 ```bash
 cd phone-store-frontend
-npm install
+npm ci
 npm run dev
 ```
 - Frontend sẽ chạy tại: `http://localhost:5173`
