@@ -4,6 +4,20 @@
 
 ---
 
+## Chạy nhanh trên máy mới
+
+Cài Git và mở Docker Desktop (hoặc dùng Docker Engine với Compose v2). Chạy ba lệnh sau trong terminal.
+
+```bash
+git clone https://github.com/nguyenthanhbinh888/phone-store.git
+cd phone-store
+docker compose up -d --build --wait
+```
+
+Khi lệnh hoàn tất, mở [PhoneStore](http://localhost). Docker tự chạy MySQL, backend và frontend. Ứng dụng tạo dữ liệu mẫu trong lần chạy đầu. Bạn có thể đăng nhập bằng tài khoản quản trị `admin` với mật khẩu `admin123`.
+
+Không cần tạo `.env`, nhập SQL hay cài Java, Node.js và MySQL riêng. Các tệp `.env.example` chỉ để tham khảo. Cấu hình mặc định dùng để chạy thử trên máy cá nhân.
+
 ## 🏗️ 1. Kiến Trúc Hệ Thống (Architecture)
 
 ```
@@ -54,7 +68,7 @@ Hệ thống đã tự động nạp sẵn tài khoản và dữ liệu mẫu:
 
 ---
 
-## 💻 4. Hướng Dẫn Cài Đặt & Chạy Môi Trường Local
+## 💻 4. Chạy thủ công khi không dùng Docker
 
 ### Yêu cầu tiên quyết:
 - **Java 21 LTS** (`java -version`)
@@ -86,19 +100,21 @@ npm run dev
 
 ---
 
-## 🐳 5. Triển Khai Bằng Docker Compose (Production Ready)
+## 🐳 5. Quản lý Docker Compose
 
-Chỉ với 1 câu lệnh duy nhất để khởi chạy trọn gói Database, Backend và Frontend:
+Từ thư mục gốc của dự án, chạy lệnh sau để khởi động hoặc cập nhật sau khi kéo mã mới.
 
 ```bash
-docker compose up -d --build
+docker compose up -d --build --wait
 ```
 
 - **Frontend (Web App):** `http://localhost` (Port 80)
 - **Backend API:** `http://localhost:8080`
-- **MySQL Database:** `localhost:3306`
+- **MySQL** chạy nội bộ tại `mysql:3306`, không chiếm cổng 3306 trên máy.
 
-Dừng hệ thống:
+Nếu cổng 80 hoặc 8080 đã được sử dụng, bạn có thể đổi `FRONTEND_PORT` hoặc `BACKEND_PORT` trong tệp `.env` ở thư mục gốc. Ví dụ, với `FRONTEND_PORT=8081`, mở `http://localhost:8081`.
+
+Dừng hệ thống và giữ lại dữ liệu MySQL cùng ảnh đã tải lên trong Docker volumes.
 ```bash
 docker compose down
 ```
